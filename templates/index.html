@@ -1,17 +1,45 @@
 {% extends "base.html" %}
 {% block content %}
-    <form action="{{ url_for('add') }}" method="POST">
-        <input type="text" name="task" placeholder="Enter a task" required>
-        <button type="submit">Add Task</button>
-    </form>
+    <div class="container">
+        <div class="add-task-section">
+            <form action="{{ url_for('add') }}" method="POST" class="task-form">
+                <input 
+                    type="text" 
+                    name="task" 
+                    placeholder="Add a new task..." 
+                    required
+                    maxlength="100"
+                >
+                <button type="submit" class="btn-add">+ Add</button>
+            </form>
+        </div>
 
-    <ul>
-        {% for task in tasks %}
-            <li>{{ task }} 
-                <a href="{{ url_for('delete', task_id=loop.index0) }}">❌</a>
-            </li>
-        {% else %}
-            <li>No tasks yet!</li>
-        {% endfor %}
-    </ul>
+        <div class="tasks-section">
+            {% if tasks %}
+                <div class="task-count">{{ tasks|length }} task{{ 's' if tasks|length != 1 else '' }}</div>
+                <ul class="task-list">
+                    {% for task in tasks %}
+                        <li class="task-item {% if task.completed %}completed{% endif %}">
+                            <form action="{{ url_for('toggle', task_id=task.id) }}" method="POST" class="toggle-form">
+                                <input 
+                                    type="checkbox" 
+                                    class="task-checkbox"
+                                    {% if task.completed %}checked{% endif %}
+                                    onchange="this.form.submit()"
+                                >
+                            </form>
+                            <span class="task-text">{{ task.text }}</span>
+                            <form action="{{ url_for('delete', task_id=task.id) }}" method="POST" class="delete-form">
+                                <button type="submit" class="btn-delete">🗑️</button>
+                            </form>
+                        </li>
+                    {% endfor %}
+                </ul>
+            {% else %}
+                <div class="empty-state">
+                    <p>✨ No tasks yet. Add one to get started!</p>
+                </div>
+            {% endif %}
+        </div>
+    </div>
 {% endblock %}
